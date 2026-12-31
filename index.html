@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>smartcube</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3ClinearGradient id='g' gradientUnits='userSpaceOnUse' x1='8' y1='8' x2='92' y2='92'%3E%3Cstop stop-color='%2300b4d8'/%3E%3Cstop offset='1' stop-color='%2334c759'/%3E%3C/linearGradient%3E%3Cg fill='url(%23g)'%3E%3Crect x='20' y='10' width='76' height='23' rx='9' opacity='.55'/%3E%3Crect x='8' y='38' width='76' height='23' rx='9'/%3E%3Crect x='8' y='66' width='76' height='23' rx='9'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app" aria-label="Rubik's cube speedcubing practice tool">
+    <div class="tabbar" role="tablist" aria-label="Timer sections">
+      <button id="timer-tab" class="tab-button active" type="button" role="tab" aria-selected="true" aria-controls="timer-panel" data-tab="timer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9.5 2.5h5"/></svg><span>Timer</span></button>
+      <button id="statistics-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="statistics-panel" data-tab="statistics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V11M10 19V5M16 19v-6M21 19H3"/></svg><span>Statistics</span></button>
+      <button id="algorithms-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="algorithms-panel" data-tab="algorithms"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9.3 4v16M14.7 4v16M4 9.3h16M4 14.7h16"/></svg><span>Algorithms</span></button>
+      <button id="settings-tab" class="tab-button" type="button" role="tab" aria-selected="false" aria-controls="settings-panel" data-tab="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Settings</span></button>
+    </div>
+
+    <section id="timer-panel" class="timer-panel tab-panel active" role="tabpanel" aria-labelledby="timer-tab">
+      <header class="topbar">
+        <div class="brand">
+          <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="logo-colors" gradientUnits="userSpaceOnUse" x1="8" y1="8" x2="92" y2="92">
+                <stop class="logo-from"/><stop class="logo-to" offset="1"/>
+              </linearGradient>
+            </defs>
+            <g fill="url(#logo-colors)">
+              <rect x="20" y="10" width="76" height="23" rx="9" opacity="0.55"/>
+              <rect x="8" y="38" width="76" height="23" rx="9"/>
+              <rect x="8" y="66" width="76" height="23" rx="9"/>
+            </g>
+          </svg>
+          <div>
+            <h1 id="app-title">smartcube</h1>
+          </div>
+        </div>
+
+        <div class="mode-controls" aria-label="Timer options">
+          <div class="custom-select-wrap" id="event-select-wrap">
+            <button class="custom-select-btn" id="event-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="sr-only">Event</span>
+              <span class="cs-value" id="event-select-value">3x3x3</span>
+              <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="cs-dropdown" id="event-select-dropdown" role="listbox" hidden>
+              <li role="option" data-value="222">2x2x2</li>
+              <li role="option" data-value="333" aria-selected="true">3x3x3</li>
+              <li role="option" data-value="444">4x4x4</li>
+              <li role="option" data-value="555">5x5x5</li>
+              <li role="option" data-value="666">6x6x6</li>
+              <li role="option" data-value="777">7x7x7</li>
+              <li class="cs-divider" role="separator"></li>
+              <li role="option" data-value="333bld">3x3x3 BLD</li>
+              <li role="option" data-value="333oh">3x3x3 OH</li>
+              <li class="cs-divider" role="separator"></li>
+              <li role="option" data-value="clock">Clock</li>
+              <li role="option" data-value="minx">Megaminx</li>
+              <li role="option" data-value="pyram">Pyraminx</li>
+              <li role="option" data-value="skewb">Skewb</li>
+              <li role="option" data-value="sq1">Square-1</li>
+              <li class="cs-divider" role="separator"></li>
+              <li role="option" data-value="444bld">4x4x4 BLD</li>
+              <li role="option" data-value="555bld">5x5x5 BLD</li>
+            </ul>
+            <select id="event-select" aria-label="Speedsolving event" style="display:none">
+              <option value="222">2x2x2</option>
+              <option value="333" selected>3x3x3</option>
+              <option value="444">4x4x4</option>
+              <option value="555">5x5x5</option>
+              <option value="666">6x6x6</option>
+              <option value="777">7x7x7</option>
+              <option value="333bld">3x3x3 BLD</option>
+              <option value="333oh">3x3x3 OH</option>
+              <option value="clock">Clock</option>
+              <option value="minx">Megaminx</option>
+              <option value="pyram">Pyraminx</option>
+              <option value="skewb">Skewb</option>
+              <option value="sq1">Square-1</option>
+              <option value="444bld">4x4x4 BLD</option>
+              <option value="555bld">5x5x5 BLD</option>
+            </select>
+          </div>
+        </div>
+      </header>
+
+      <div class="scramble-wrap" aria-label="Scramble">
+        <span class="sr-only">Scramble</span>
+        <div class="scramble-line">
+          <button id="scramble-prev" class="scramble-nav-btn" type="button" aria-label="Previous scramble" title="Previous scramble" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <p id="scramble" class="scramble"></p>
+          <button id="scramble-next" class="scramble-nav-btn" type="button" aria-label="Next scramble" title="Next scramble">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+        <canvas id="scramble-preview" class="scramble-preview" width="600" height="440" aria-label="Scrambled cube preview"></canvas>
+      </div>
+
+      <div id="timer-zone" class="timer-zone" tabindex="0" role="timer" aria-label="Timer. Hold any key, or touch and hold, until green. Release to start. Press any key or tap to stop.">
+        <div class="timer-face">
+          <div id="status" class="status">Hold any key to ready</div>
+          <div id="timer" class="timer">0.00</div>
+          <div class="timer-bar" aria-hidden="true"></div>
+        </div>
+        <div id="inspection-alert" class="inspection-alert" hidden></div>
+      </div>
+
+      <form id="time-entry" class="time-entry" novalidate>
+        <label class="sr-only" for="time-entry-input">Solve time</label>
+        <input id="time-entry-input" class="time-entry-input" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" maxlength="10" placeholder="0.00" aria-describedby="time-entry-note">
+        <button class="text-button primary" type="submit">Save time</button>
+        <p id="time-entry-note" class="hint" role="status"></p>
+      </form>
+
+      <div class="below-timer">
+        <button id="cancel-inspection" class="text-button" type="button">Cancel inspection <kbd>Esc</kbd></button>
+        <p id="timer-hint" class="hint"><span class="hint-keys">Hold any key until the time turns green, then release to start.</span><span class="hint-touch">Touch and hold until the time turns green, then lift to start.</span></p>
+        <div id="last-solve" class="last-solve" role="group" aria-label="Last solve" hidden>
+          <button id="last-plus2" class="text-button" type="button">+2 <kbd>2</kbd></button>
+          <button id="last-dnf" class="text-button" type="button">DNF <kbd>D</kbd></button>
+          <button id="last-delete" class="text-button danger" type="button">Delete <kbd>Z</kbd></button>
+        </div>
+      </div>
+
+      <div class="stats-grid" aria-label="Session statistics">
+        <article>
+          <span>Best</span>
+          <strong id="best-time">-</strong>
+        </article>
+        <article>
+          <span>Mean</span>
+          <strong id="session-mean">-</strong>
+        </article>
+        <article>
+          <span>Mo3</span>
+          <strong id="mo3">-</strong>
+        </article>
+        <article>
+          <span>Ao5</span>
+          <strong id="ao5">-</strong>
+        </article>
+        <article>
+          <span>Ao12</span>
+          <strong id="ao12">-</strong>
+        </article>
+      </div>
+    </section>
+
+    <section id="statistics-panel" class="workspace-panel tab-panel" role="tabpanel" aria-labelledby="statistics-tab" hidden>
+        <div class="section-head">
+          <div>
+            <h2 id="history-title">Statistics</h2>
+            <p id="detail-event">3x3x3</p>
+          </div>
+          <div class="custom-select-wrap" id="session-select-wrap">
+            <button class="custom-select-btn" id="session-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cs-label">Session</span>
+              <span class="cs-value" id="session-select-value">Session 1</span>
+              <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="cs-dropdown" id="session-select-dropdown" role="listbox" hidden></ul>
+            <select id="session-select" aria-label="Solving session" style="display:none"></select>
+          </div>
+        </div>
+
+        <div class="stats-overview">
+        <div class="stat-card">
+          <table class="stat-table">
+            <thead><tr><td></td><th scope="col">Now</th><th scope="col">Best</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Single</th><td id="latest-time">-</td><td id="detail-best">-</td></tr>
+              <tr><th scope="row">Mo3</th><td id="detail-mo3">-</td><td id="best-mo3">-</td></tr>
+              <tr><th scope="row">Ao5</th><td id="detail-ao5">-</td><td id="best-ao5">-</td></tr>
+              <tr><th scope="row">Ao12</th><td id="detail-ao12">-</td><td id="best-ao12">-</td></tr>
+              <tr id="row-ao50" hidden><th scope="row">Ao50</th><td id="detail-ao50">-</td><td id="best-ao50">-</td></tr>
+              <tr id="row-ao100" hidden><th scope="row">Ao100</th><td id="detail-ao100">-</td><td id="best-ao100">-</td></tr>
+            </tbody>
+          </table>
+          <p class="stat-facts"><span>Mean <b id="detail-mean">-</b></span> <span>Worst <b id="worst-time">-</b></span></p>
+        </div>
+        <div class="graph-wrap">
+          <div class="graph-head">
+            <h3>Am I getting faster?</h3>
+            <div id="graph-range" class="choice" role="group" aria-label="Solves on the graph" hidden>
+              <button id="graph-100" type="button" aria-pressed="true">Last 100 solves</button>
+              <button id="graph-all" type="button" aria-pressed="false">All solves</button>
+            </div>
+          </div>
+          <p id="graph-answer" class="graph-answer"></p>
+          <div id="graph-plot" class="graph-plot">
+            <canvas id="progression-graph" class="progression-graph" role="img" aria-labelledby="graph-answer"></canvas>
+            <div id="graph-mark" class="graph-mark" hidden></div>
+            <div id="graph-tip" class="graph-tip" hidden></div>
+          </div>
+          <p id="graph-key" class="graph-key"></p>
+        </div>
+        </div>
+
+        <div class="solves-wrap">
+          <div class="solves-title">
+            <h3>Solves</h3>
+            <span id="history-note"></span>
+          </div>
+          <div id="backup-reminder" class="backup-reminder" hidden>
+            <span id="backup-reminder-text"></span>
+            <button id="remind-backup" class="text-button" type="button">Save backup</button>
+          </div>
+          <div id="history-head" class="solve-item solve-head" aria-hidden="true" hidden>
+            <span class="solve-number"></span><span>Time</span><span></span><span class="solve-avg">Ao5</span><span class="solve-avg">Ao12</span><span class="solve-date"></span>
+          </div>
+          <ol id="history" class="history"></ol>
+          <button id="show-all-solves" class="show-all" type="button" hidden></button>
+          <div id="empty-state" class="empty-state">
+            <p><strong>No solves yet</strong>Your first solve will appear here.</p>
+          </div>
+        </div>
+
+        <details class="manage">
+          <summary>Manage sessions and solves</summary>
+          <p class="manage-note"><b id="detail-session">-</b>, started <span id="session-started">-</span>. <span id="session-solves">0</span> solves here across all puzzles, <span id="total-solves">0</span> in every session.</p>
+          <div class="session-tools" aria-label="Session controls">
+            <input id="session-name" class="session-name" type="text" placeholder="New session name" aria-label="New session name">
+            <button id="new-session" class="text-button" type="button">New session</button>
+            <button id="export-csv" class="text-button" type="button">Export CSV</button>
+            <button id="clear-solves" class="text-button danger" type="button">Clear these solves</button>
+            <button id="delete-session" class="text-button danger" type="button">Delete session</button>
+          </div>
+        </details>
+    </section>
+
+    <section id="algorithms-panel" class="workspace-panel tab-panel" role="tabpanel" aria-labelledby="algorithms-tab" hidden>
+      <div class="section-head">
+        <div><h2>Algorithms</h2></div>
+        <div class="alg-header-controls">
+          <div class="custom-select-wrap" id="alg-set-wrap">
+            <button class="custom-select-btn" id="alg-set-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+              <span class="cs-value" id="alg-set-value">OLL</span>
+              <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            </button>
+            <ul class="cs-dropdown" id="alg-set-dropdown" role="listbox" hidden>
+              <li role="option" data-value="oll" aria-selected="true">OLL</li>
+              <li role="option" data-value="pll">PLL</li>
+              <li role="option" data-value="coll">COLL</li>
+              <li role="option" data-value="wv">Winter Variation</li>
+            </ul>
+          </div>
+          <button id="alg-trainer-btn" class="alg-trainer-toggle" type="button">Trainer</button>
+        </div>
+      </div>
+
+      <!-- Reference sheet -->
+      <div id="alg-reference" class="alg-reference">
+        <div id="alg-grid" class="alg-grid"></div>
+      </div>
+
+      <!-- Trainer -->
+      <div id="alg-trainer" class="alg-trainer" hidden>
+        <div class="choice trainer-scope" role="group" aria-label="Cases to practise">
+          <button id="trainer-all" type="button" aria-pressed="true">All cases</button>
+          <button id="trainer-unknown" type="button" aria-pressed="false">Not known yet</button>
+          <button id="trainer-slowest" type="button" aria-pressed="false">Slowest</button>
+        </div>
+        <p id="trainer-empty" class="trainer-empty" hidden></p>
+        <div class="trainer-top">
+          <div class="trainer-case-wrap">
+            <canvas id="trainer-canvas" class="trainer-canvas" width="560" height="560"></canvas>
+            <div class="trainer-case-label" id="trainer-case-label"></div>
+            <button id="trainer-known" class="known-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>I know this</button>
+          </div>
+          <div class="trainer-info">
+            <div class="trainer-alg-wrap" id="trainer-alg-wrap">
+              <button class="trainer-reveal-btn" id="trainer-reveal-btn" type="button">Reveal algorithm</button>
+              <p class="trainer-alg" id="trainer-alg" hidden></p>
+            </div>
+            <div class="trainer-stats" id="trainer-stats">
+              <div class="trainer-stat"><span>Best</span><strong id="trainer-best">—</strong></div>
+              <div class="trainer-stat"><span>Average</span><strong id="trainer-avg">—</strong></div>
+              <div class="trainer-stat"><span>Attempts</span><strong id="trainer-attempts">—</strong></div>
+            </div>
+          </div>
+        </div>
+        <div class="trainer-setup">
+          <span class="trainer-setup-label">Set up your cube</span>
+          <p id="trainer-setup" class="trainer-setup-moves"></p>
+          <span class="trainer-setup-note">Start solved, with yellow on top and green in front.</span>
+        </div>
+        <div class="trainer-timer-zone" id="trainer-timer-zone" tabindex="0">
+          <div class="trainer-status" id="trainer-status">Hold any key to start</div>
+          <div class="trainer-time" id="trainer-time">0.00</div>
+          <button id="trainer-remove" class="text-button trainer-remove" type="button" hidden>Remove this time</button>
+        </div>
+        <div class="trainer-nav">
+          <button id="trainer-prev" class="scramble-nav-btn" type="button" aria-label="Previous algorithm" title="Previous algorithm" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <span class="scramble-label">Algorithm</span>
+          <button id="trainer-next" class="scramble-nav-btn" type="button" aria-label="Next algorithm" title="Next algorithm">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="settings-panel" class="workspace-panel tab-panel" role="tabpanel" aria-labelledby="settings-tab" hidden>
+        <div class="section-head">
+          <div>
+            <h2>Settings</h2>
+          </div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="settings-column">
+            <section class="settings-group" aria-labelledby="timer-title">
+              <h3 id="timer-title">Timer</h3>
+              <label class="setting-check">
+                <input id="hide-time" type="checkbox">
+                <span>Hide the time while solving<small>Shows “Solving” instead</small></span>
+              </label>
+              <label class="setting-check">
+                <input id="celebrate-best" type="checkbox">
+                <span>Celebrate a new best<small>A short burst of confetti</small></span>
+              </label>
+              <label class="setting-check">
+                <input id="type-times" type="checkbox">
+                <span>Type in times<small>For when you use another timer</small></span>
+              </label>
+              <label class="setting-row">
+                <span>Decimals</span>
+                <div class="custom-select-wrap" id="precision-select-wrap">
+                  <button class="custom-select-btn" id="precision-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cs-value" id="precision-select-value">0.01</span>
+                    <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="cs-dropdown" id="precision-select-dropdown" role="listbox" hidden>
+                    <li role="option" data-value="2" aria-selected="true">0.01</li>
+                    <li role="option" data-value="3">0.001</li>
+                  </ul>
+                  <select id="precision-select" style="display:none">
+                    <option value="2">0.01</option>
+                    <option value="3">0.001</option>
+                  </select>
+                </div>
+              </label>
+              <label class="setting-row">
+                <span>Hold before starting<small>In milliseconds. 1000 is one second</small></span>
+                <input id="ready-hold" type="number" min="150" max="1500" step="50" value="420">
+              </label>
+            </section>
+            <section class="settings-group" aria-labelledby="inspection-title">
+              <h3 id="inspection-title">Inspection</h3>
+              <label class="setting-check">
+                <input id="inspection-toggle" type="checkbox" checked>
+                <span>Inspection time before each solve<small>Skipped for blindfolded events</small></span>
+              </label>
+              <label class="setting-row" id="inspection-time-row">
+                <span>Seconds</span>
+                <input id="inspection-time" type="number" min="5" max="60" step="1" value="15">
+              </label>
+              <label class="setting-check" id="inspection-voice-row">
+                <input id="inspection-voice-alerts" type="checkbox">
+                <span>Say when 8 and 12 seconds have passed</span>
+              </label>
+            </section>
+            <section class="settings-group" aria-labelledby="scramble-title">
+              <h3 id="scramble-title">Scramble</h3>
+              <label class="setting-check">
+                <input id="generate-after-solve" type="checkbox" checked>
+                <span>New scramble after each solve</span>
+              </label>
+              <label class="setting-check">
+                <input id="show-scramble-preview" type="checkbox" checked>
+                <span>Show the cube picture</span>
+              </label>
+              <label class="setting-check">
+                <input id="scramble-only-mode" type="checkbox">
+                <span>Show only the scramble<small>Hides the timer</small></span>
+              </label>
+            </section>
+          </div>
+          <div class="settings-column">
+            <section class="settings-group" aria-labelledby="appearance-title">
+              <h3 id="appearance-title">Appearance</h3>
+              <div class="look-preview" aria-hidden="true">
+                <span class="look-scramble">R U2 F' D L2 B' U R2</span>
+                <strong id="look-time" class="timer">12.34</strong>
+                <canvas id="look-picture" width="600" height="440"></canvas>
+              </div>
+              <label class="setting-row">
+                <span>Theme</span>
+                <div class="custom-select-wrap" id="theme-select-wrap">
+                  <button class="custom-select-btn" id="theme-select-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cs-value" id="theme-select-value">Light</span>
+                    <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="cs-dropdown" id="theme-select-dropdown" role="listbox" hidden>
+                    <li role="option" data-value="auto">Match my device</li>
+                    <li role="option" data-value="light" aria-selected="true">Light</li>
+                    <li role="option" data-value="dark">Dark</li>
+                    <li role="option" data-value="focus">Focus</li>
+                  </ul>
+                  <select id="theme-select" style="display:none">
+                    <option value="auto">Match my device</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="focus">Focus</option>
+                  </select>
+                </div>
+              </label>
+              <label class="setting-row">
+                <span>Timer size</span>
+                <div class="custom-select-wrap" id="timer-size-wrap">
+                  <button class="custom-select-btn" id="timer-size-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cs-value" id="timer-size-value">Standard</span>
+                    <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="cs-dropdown" id="timer-size-dropdown" role="listbox" hidden>
+                    <li role="option" data-value="compact">Compact</li>
+                    <li role="option" data-value="standard" aria-selected="true">Standard</li>
+                    <li role="option" data-value="large">Large</li>
+                  </ul>
+                  <select id="timer-size" style="display:none">
+                    <option value="compact">Compact</option>
+                    <option value="standard">Standard</option>
+                    <option value="large">Large</option>
+                  </select>
+                </div>
+              </label>
+              <label class="setting-row">
+                <span>Timer font</span>
+                <div class="custom-select-wrap" id="timer-font-wrap">
+                  <button class="custom-select-btn" id="timer-font-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cs-value" id="timer-font-value">Standard</span>
+                    <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="cs-dropdown" id="timer-font-dropdown" role="listbox" hidden>
+                    <li role="option" data-value="standard" aria-selected="true">Standard</li>
+                    <li role="option" data-value="light">Light</li>
+                    <li role="option" data-value="rounded">Rounded</li>
+                    <li role="option" data-value="mono">Monospace</li>
+                  </ul>
+                  <select id="timer-font" style="display:none">
+                    <option value="standard">Standard</option>
+                    <option value="light">Light</option>
+                    <option value="rounded">Rounded</option>
+                    <option value="mono">Monospace</option>
+                  </select>
+                </div>
+              </label>
+              <label class="setting-row">
+                <span>Scramble size</span>
+                <div class="custom-select-wrap" id="scramble-size-wrap">
+                  <button class="custom-select-btn" id="scramble-size-btn" type="button" aria-haspopup="listbox" aria-expanded="false">
+                    <span class="cs-value" id="scramble-size-value">Standard</span>
+                    <svg class="cs-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <ul class="cs-dropdown" id="scramble-size-dropdown" role="listbox" hidden>
+                    <li role="option" data-value="small">Small</li>
+                    <li role="option" data-value="standard" aria-selected="true">Standard</li>
+                    <li role="option" data-value="large">Large</li>
+                  </ul>
+                  <select id="scramble-size" style="display:none">
+                    <option value="small">Small</option>
+                    <option value="standard">Standard</option>
+                    <option value="large">Large</option>
+                  </select>
+                </div>
+              </label>
+              <div class="setting-row theme-row">
+                <span>Color theme<small id="color-theme-name"></small></span>
+                <div id="color-themes" class="color-themes" role="group" aria-label="Color theme"></div>
+              </div>
+              <label class="setting-row">
+                <span>First color</span>
+                <div class="color-picker-wrap" id="grad-a-picker-wrap">
+                  <button class="color-pill-btn" id="grad-a-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                    <span class="color-pill-swatch" id="grad-a-swatch"></span>
+                    <span class="color-pill-hex" id="grad-a-hex"></span>
+                    <svg class="color-pill-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="color-dropdown" id="grad-a-dropdown" hidden>
+                    <div class="color-swatches">
+                      <button class="color-swatch" data-color="#00b4d8" style="background:#00b4d8" title="Cyan"></button>
+                      <button class="color-swatch" data-color="#34c759" style="background:#34c759" title="Green"></button>
+                      <button class="color-swatch" data-color="#0071e3" style="background:#0071e3" title="Blue"></button>
+                      <button class="color-swatch" data-color="#5e5ce6" style="background:#5e5ce6" title="Indigo"></button>
+                      <button class="color-swatch" data-color="#bf5af2" style="background:#bf5af2" title="Purple"></button>
+                      <button class="color-swatch" data-color="#ff375f" style="background:#ff375f" title="Pink"></button>
+                      <button class="color-swatch" data-color="#ff9f0a" style="background:#ff9f0a" title="Yellow"></button>
+                      <button class="color-swatch" data-color="#ff6b2b" style="background:#ff6b2b" title="Orange"></button>
+                      <button class="color-swatch" data-color="#00c7be" style="background:#00c7be" title="Teal"></button>
+                      <button class="color-swatch" data-color="#ffffff" style="background:#ffffff;border:1px solid #ccc" title="White"></button>
+                      <button class="color-swatch" data-color="#1c1c1e" style="background:#1c1c1e" title="Black"></button>
+                      <button class="color-swatch" data-color="#8e8e93" style="background:#8e8e93" title="Gray"></button>
+                    </div>
+                    <div class="color-divider"></div>
+                    <div class="color-rgb-row">
+                      <label class="color-rgb-field"><span>R</span><input id="grad-a-r" type="number" min="0" max="255" step="1"></label>
+                      <label class="color-rgb-field"><span>G</span><input id="grad-a-g" type="number" min="0" max="255" step="1"></label>
+                      <label class="color-rgb-field"><span>B</span><input id="grad-a-b" type="number" min="0" max="255" step="1"></label>
+                    </div>
+                    <div class="color-hex-row">
+                      <label class="color-hex-field"><span>#</span><input id="grad-a-hex-input" type="text" maxlength="6" placeholder="00b4d8"></label>
+                    </div>
+                  </div>
+                </div>
+              </label>
+              <label class="setting-row">
+                <span>Second color</span>
+                <div class="color-picker-wrap" id="grad-b-picker-wrap">
+                  <button class="color-pill-btn" id="grad-b-btn" type="button" aria-haspopup="true" aria-expanded="false">
+                    <span class="color-pill-swatch" id="grad-b-swatch"></span>
+                    <span class="color-pill-hex" id="grad-b-hex"></span>
+                    <svg class="color-pill-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                  </button>
+                  <div class="color-dropdown" id="grad-b-dropdown" hidden>
+                    <div class="color-swatches">
+                      <button class="color-swatch" data-color="#34c759" style="background:#34c759" title="Green"></button>
+                      <button class="color-swatch" data-color="#00b4d8" style="background:#00b4d8" title="Cyan"></button>
+                      <button class="color-swatch" data-color="#0071e3" style="background:#0071e3" title="Blue"></button>
+                      <button class="color-swatch" data-color="#5e5ce6" style="background:#5e5ce6" title="Indigo"></button>
+                      <button class="color-swatch" data-color="#bf5af2" style="background:#bf5af2" title="Purple"></button>
+                      <button class="color-swatch" data-color="#ff375f" style="background:#ff375f" title="Pink"></button>
+                      <button class="color-swatch" data-color="#ff9f0a" style="background:#ff9f0a" title="Yellow"></button>
+                      <button class="color-swatch" data-color="#ff6b2b" style="background:#ff6b2b" title="Orange"></button>
+                      <button class="color-swatch" data-color="#00c7be" style="background:#00c7be" title="Teal"></button>
+                      <button class="color-swatch" data-color="#ffffff" style="background:#ffffff;border:1px solid #ccc" title="White"></button>
+                      <button class="color-swatch" data-color="#1c1c1e" style="background:#1c1c1e" title="Black"></button>
+                      <button class="color-swatch" data-color="#8e8e93" style="background:#8e8e93" title="Gray"></button>
+                    </div>
+                    <div class="color-divider"></div>
+                    <div class="color-rgb-row">
+                      <label class="color-rgb-field"><span>R</span><input id="grad-b-r" type="number" min="0" max="255" step="1"></label>
+                      <label class="color-rgb-field"><span>G</span><input id="grad-b-g" type="number" min="0" max="255" step="1"></label>
+                      <label class="color-rgb-field"><span>B</span><input id="grad-b-b" type="number" min="0" max="255" step="1"></label>
+                    </div>
+                    <div class="color-hex-row">
+                      <label class="color-hex-field"><span>#</span><input id="grad-b-hex-input" type="text" maxlength="6" placeholder="34c759"></label>
+                    </div>
+                  </div>
+                </div>
+              </label>
+            </section>
+            <section class="settings-group" aria-labelledby="practice-title">
+              <h3 id="practice-title">Practice tools</h3>
+              <label class="setting-check">
+                <input id="multi-phase-mode" type="checkbox">
+                <span>Split each solve into phases<small>Press a key at the end of each phase</small></span>
+              </label>
+              <label class="setting-row" id="multi-phase-count-row">
+                <span>Number of phases</span>
+                <input id="multi-phase-count" type="number" min="2" max="10" step="1" value="3">
+              </label>
+              <label class="setting-check">
+                <input id="metronome-mode" type="checkbox">
+                <span>Metronome<small>Make one turn on each beat</small></span>
+              </label>
+              <label class="setting-row" id="metronome-bpm-row">
+                <span>Beats per minute</span>
+                <input id="metronome-bpm" type="number" min="20" max="300" step="1" value="60">
+              </label>
+            </section>
+            <section class="settings-group" aria-labelledby="backup-title">
+              <h3 id="backup-title">Backup and import</h3>
+              <p class="setting-note">Your solves are kept only in this browser. Save a backup file to keep them safe, or to move them to another device.</p>
+              <p id="safari-note" class="setting-note" hidden>Safari may clear them if you don't open smartcube for about a week.</p>
+              <p class="setting-note">Coming from csTimer? There, press Export, then “Export to file”, and import that file here.</p>
+              <div class="backup-actions">
+                <button id="save-backup" class="text-button" type="button">Save backup</button>
+                <button id="restore-backup" class="text-button" type="button">Restore from file</button>
+                <button id="import-cstimer" class="text-button" type="button">Import from csTimer</button>
+                <input id="restore-file" type="file" accept=".json,.txt,application/json,text/plain" aria-label="Backup file" hidden>
+              </div>
+              <p id="backup-note" class="setting-note" role="status"></p>
+            </section>
+            <section id="feedback" class="settings-group" aria-labelledby="feedback-title" hidden>
+              <h3 id="feedback-title">Feedback</h3>
+              <p class="setting-note">Found a problem or have an idea? Write to <span id="feedback-address"></span>.</p>
+              <div class="backup-actions">
+                <a id="send-feedback" class="text-button">Send feedback</a>
+              </div>
+            </section>
+          </div>
+        </div>
+        <button id="reset-settings" class="text-button danger settings-reset" type="button">Reset all settings</button>
+    </section>
+  </main>
+
+  <template id="solve-template">
+    <li class="solve-item">
+      <span class="solve-number"></span>
+      <button class="solve-time" type="button"></button>
+      <span class="solve-tags"></span>
+      <span class="solve-avg solve-avg-ao5">-</span>
+      <span class="solve-avg solve-avg-ao12">-</span>
+      <span class="solve-date"></span>
+    </li>
+  </template>
+
+  <!-- Confirmation dialog -->
+  <div id="confirm-backdrop" class="confirm-backdrop" hidden>
+    <div class="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="confirm-icon-wrap" id="confirm-icon-wrap">
+        <svg id="confirm-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </div>
+      <h2 class="confirm-title" id="confirm-title"></h2>
+      <p class="confirm-message" id="confirm-message"></p>
+      <div class="confirm-actions">
+        <button class="confirm-btn confirm-cancel" id="confirm-cancel" type="button">Cancel</button>
+        <button class="confirm-btn confirm-ok" id="confirm-ok" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="solve-modal" class="modal-backdrop" hidden>
+    <section class="solve-modal" role="dialog" aria-modal="true" aria-labelledby="modal-time">
+      <button id="modal-close" class="modal-close" type="button" aria-label="Close solve details">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M18 6L6 18M6 6l12 12"></path>
+        </svg>
+      </button>
+      <div class="modal-head">
+        <strong id="modal-time">-</strong>
+        <span id="modal-event">-</span>
+      </div>
+      <dl class="modal-details">
+        <div>
+          <dt>Date</dt>
+          <dd id="modal-date">-</dd>
+        </div>
+        <div>
+          <dt>Session</dt>
+          <dd id="modal-session">-</dd>
+        </div>
+        <div>
+          <dt>Raw</dt>
+          <dd id="modal-raw">-</dd>
+        </div>
+        <div>
+          <dt>Penalty</dt>
+          <dd id="modal-penalty">-</dd>
+        </div>
+        <div>
+          <dt>Ao5</dt>
+          <dd id="modal-ao5">-</dd>
+        </div>
+        <div>
+          <dt>Ao12</dt>
+          <dd id="modal-ao12">-</dd>
+        </div>
+      </dl>
+      <div class="modal-scramble">
+        <span>Scramble</span>
+        <p id="modal-scramble">-</p>
+      </div>
+      <div id="modal-splits-section" class="modal-splits" hidden>
+        <div class="modal-splits-head">
+          <span>Phases</span>
+          <span class="splits-legend"><span>Segment</span><span>Cumulative</span></span>
+        </div>
+        <ol id="modal-splits-list" class="splits-list"></ol>
+      </div>
+      <div class="modal-notes">
+        <span class="modal-notes-label">Notes</span>
+        <textarea id="modal-notes" class="modal-notes-input" placeholder="Add notes about this solve…" rows="3" spellcheck="true"></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="penalty" id="modal-plus2" type="button">+2</button>
+        <button class="penalty" id="modal-dnf" type="button">DNF</button>
+        <button class="delete danger" id="modal-delete" type="button">Delete</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="timer-fullscreen-overlay" class="timer-fs-overlay" hidden>
+    <div id="timer-fs-display" class="timer-fs-display">0.00</div>
+    <div id="timer-fs-phase" class="timer-fs-phase"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>setScramble();</script>
+</body>
+</html>
