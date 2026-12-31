@@ -15,7 +15,9 @@ A speedcubing timer for practising Rubik's cube solves. It runs in the browser o
 
 ## Try it
 
-Download the project and open `index.html`. There is nothing to install.
+**[Open smartcube](https://ericc1532.github.io/smartcube-timer/)**. There is nothing to install.
+
+To run your own copy, download the project and open `index.html`.
 
 On a computer, hold any key until the timer is ready, let go to start, and press any key to stop.
 On a phone, hold and tap the screen instead.
