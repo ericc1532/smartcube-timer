@@ -1,6 +1,6 @@
 # smartcube
 
-A speedcubing timer for practising Rubik's cube solves. It runs in the browser on computers and phones.
+A speedcubing timer for practicing Rubik's cube solves. It runs in the browser on computers and phones.
 
 ![The smartcube timer](docs/timer.png)
 
